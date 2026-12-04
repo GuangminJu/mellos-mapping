@@ -38,6 +38,10 @@
  * project, in the user's own configuration. Both paths are resolved at the
  * entry point and handed to buildServer; nothing below reads an environment
  * variable or a home directory for itself.
+ *
+ * The entry point also decides whether the eight tools are served at all: a
+ * session mapping is withheld from (src/support/claude-host.ts) is connected
+ * to buildWithheldServer instead, and no store is resolved or touched for it.
  */
 
 import { existsSync, realpathSync } from 'node:fs';
@@ -83,6 +87,7 @@ import { applyBatch } from './mutations.js';
 import { LedgerError, withStoreLock, revisionOf, assertRevision } from '../store/transaction.js';
 import { resolveProjectDirectory } from '../store/project.js';
 import { VERSION } from '../support/version.js';
+import { mappingAvailability } from '../support/claude-host.js';
 import { pagesLine, paneLine } from './presence.js';
 import { loadOrEmpty, mutateMap } from './map-service.js';
 import { type LauncherRun, launchPane, awaitPane, paneShows, launcherViewerPid, PANE_REPORT_TIMEOUT_MS, launcherArgs, projectDirOf, openOutcome } from './pane-launcher.js';
@@ -429,6 +434,15 @@ export function buildServer(stateFile: string, userConfigFile: string, launch: (
   return server;
 }
 
+/**
+ * The server a session gets when mapping is withheld from its host: it answers
+ * the handshake and offers no tool and no instructions. Exiting instead would
+ * be reported to that session as a server that failed to connect.
+ */
+export function buildWithheldServer(): McpServer {
+  return new McpServer({ name: SERVER_NAME, version: VERSION });
+}
+
 /** Resolve where the map file lives; see module header for the precedence contract. */
 export function resolveStateFile(env: NodeJS.ProcessEnv, cwd: string): string {
   const projectDir = env['MELLOS_MAPPING_CWD'] ?? env['CLAUDE_PROJECT_DIR'] ?? resolveProjectDirectory(cwd);
@@ -446,6 +460,10 @@ export function resolveUserConfigFile(home: string): string {
 }
 
 async function main(): Promise<void> {
+  if (mappingAvailability(process.env) === 'withheld') {
+    await buildWithheldServer().connect(new StdioServerTransport());
+    return;
+  }
   const stateFile = resolveStateFile(process.env, process.cwd());
   const userConfigFile = resolveUserConfigFile(homedir());
   // One-time move of a pre-0.20 `.claude` store into `.mellos` (store.ts).

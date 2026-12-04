@@ -30,6 +30,10 @@ tmux watcher. On other terminals, run the bundled `dist/watch.mjs` in an interac
 command and SessionStart hook are included. This edition does not install a
 ChatGPT App skill or modify Codex configuration.
 
+Mapping runs in terminal sessions of Claude Code. Inside the Claude desktop app
+the hook prints nothing and the MCP server registers no tools; maps and the
+policy on disk stay as they are for the next terminal session.
+
 ## Controls and updates
 
 Wheel / `+` / `-` zoom, drag pans, click pins node details, double-click opens a

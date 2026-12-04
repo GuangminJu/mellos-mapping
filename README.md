@@ -96,6 +96,12 @@ committed, so a clone runs as-is —
 `dist/store-paths.mjs` (the store's path vocabulary, which the plain-node pane
 launcher imports instead of restating filenames).
 
+The plugin serves Claude Code in a terminal. Inside the Claude desktop app it
+stays silent: the `SessionStart` hook prints nothing and the MCP server
+connects without registering its tools, so a desktop session neither hears the
+mapping policy nor can open a map. Maps and the policy on disk are untouched,
+and a terminal session in the same project picks them up as usual.
+
 **omp (Oh My Pi)** reads the same plugin layout the Claude Code edition ships —
 the same marketplace catalog, `.mcp.json`, skill and slash command — so one
 release serves both hosts:

@@ -36,6 +36,9 @@
  * assistant, not from silence. The outcome object is the contract between
  * the two files.
  *
+ * A session mapping is withheld from (src/support/claude-host.ts) gets neither
+ * duty: no paragraph, and no `mmap` command installed on its behalf.
+ *
  * Two promises this file keeps because a hook runs before the user has typed
  * anything:
  *   FAST — a config read, an existsSync and shim reads; no map is parsed. On
@@ -63,6 +66,7 @@ import {
   effectiveMappingPolicy,
   userConfigFilePath,
 } from '../store/store.js';
+import { mappingAvailability } from '../support/claude-host.js';
 
 /** Everything the context depends on — all of it decided by the caller. */
 export interface SessionContextInput {
@@ -382,6 +386,7 @@ async function readAll(stream: NodeJS.ReadableStream): Promise<string> {
 }
 
 async function main(): Promise<void> {
+  if (mappingAvailability(process.env) === 'withheld') return;
   const raw = process.stdin.isTTY === true ? '' : await readAll(process.stdin);
   const projectDir = parseHookInput(raw).cwd ?? process.cwd();
   const stateFile = join(projectDir, STATE_FILE_RELATIVE_PATH);

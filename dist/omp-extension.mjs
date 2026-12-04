@@ -93,6 +93,13 @@ function effectiveMappingPolicy(projectConfigFile, userConfigFile) {
 import { dirname as dirname3, join as join3 } from "node:path";
 var LEGACY_STATE_FILE_RELATIVE_PATH = join3(".claude", "mellos-mapping.json");
 
+// src/support/claude-host.ts
+function mappingAvailability(env) {
+  const startedByClaudeCode = env["CLAUDE_PLUGIN_ROOT"] !== void 0;
+  const insideDesktopApp = env["CLAUDE_CODE_ENTRYPOINT"] === "claude-desktop";
+  return startedByClaudeCode && insideDesktopApp ? "withheld" : "offered";
+}
+
 // src/hook/session-start.ts
 function sessionStartContext(input) {
   const { policy, hasStore } = input;
@@ -256,6 +263,7 @@ async function readAll(stream) {
   return Buffer.concat(chunks).toString("utf8");
 }
 async function main() {
+  if (mappingAvailability(process.env) === "withheld") return;
   const raw = process.stdin.isTTY === true ? "" : await readAll(process.stdin);
   const projectDir = parseHookInput(raw).cwd ?? process.cwd();
   const stateFile = join4(projectDir, STATE_FILE_RELATIVE_PATH);

@@ -24519,6 +24519,13 @@ function readMaps(stateFile, input) {
 // src/support/version.ts
 var VERSION = "0.28.0";
 
+// src/support/claude-host.ts
+function mappingAvailability(env) {
+  const startedByClaudeCode = env["CLAUDE_PLUGIN_ROOT"] !== void 0;
+  const insideDesktopApp = env["CLAUDE_CODE_ENTRYPOINT"] === "claude-desktop";
+  return startedByClaudeCode && insideDesktopApp ? "withheld" : "offered";
+}
+
 // src/server/presence.ts
 var DEFAULT_PAGE_NAME = "(default)";
 var DEFAULT_PAGE_ABSENT = "(default: absent)";
@@ -24882,6 +24889,9 @@ Automatic preview updates are enabled for this project. Open the Markdown file i
   );
   return server;
 }
+function buildWithheldServer() {
+  return new McpServer({ name: SERVER_NAME, version: VERSION });
+}
 function resolveStateFile(env, cwd) {
   const projectDir = env["MELLOS_MAPPING_CWD"] ?? env["CLAUDE_PROJECT_DIR"] ?? resolveProjectDirectory(cwd);
   return join10(projectDir, STATE_FILE_RELATIVE_PATH);
@@ -24890,6 +24900,10 @@ function resolveUserConfigFile(home) {
   return userConfigFilePath(home);
 }
 async function main() {
+  if (mappingAvailability(process.env) === "withheld") {
+    await buildWithheldServer().connect(new StdioServerTransport());
+    return;
+  }
   const stateFile = resolveStateFile(process.env, process.cwd());
   const userConfigFile = resolveUserConfigFile(homedir2());
   if (migrateLegacyStore(stateFile)) console.error("mellos-mapping: moved the legacy .claude map store to .mellos/ \u2014 commit the move.");
@@ -24913,6 +24927,7 @@ if (launchedAsEntry(process.argv[1], import.meta.url)) {
 export {
   SERVER_NAME,
   buildServer,
+  buildWithheldServer,
   launchedAsEntry,
   launcherArgs,
   launcherPath,

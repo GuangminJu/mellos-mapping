@@ -86,6 +86,11 @@ claude plugin marketplace add GuangminJu/mellos-mapping && claude plugin install
 钩子），以及 `dist/store-paths.mjs`（存储的路径词汇；纯 node 的面板启动
 脚本从这里导入，而不是自己抄一份文件名）。
 
+插件服务的是终端里的 Claude Code。在 Claude 桌面客户端里它保持沉默：
+`SessionStart` 钩子什么都不输出，MCP 服务器连上但不注册任何工具，所以桌面
+会话既听不到建图策略，也打不开地图。磁盘上的地图与策略原样保留，同一项目
+里的终端会话照常接着用。
+
 **omp（Oh My Pi）** 读的是 Claude Code 版本用的同一套插件布局——同一份市场
 目录、`.mcp.json`、技能与斜杠命令——一份发行包同时服务两个宿主：
 

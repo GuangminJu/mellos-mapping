@@ -19,6 +19,7 @@ import { type PageId, VIEWER_STALE_MS, publishViewer, viewerFilePath } from '../
 
 import {
   buildServer,
+  buildWithheldServer,
   launcherArgs,
   launcherPath,
   launchedAsEntry,
@@ -952,6 +953,17 @@ describe('mmap_open — the assistant putting the map on screen', () => {
   it('a launcher that succeeded with no pane reporting in says exactly that', () => {
     const said = openOutcome({ ok: true, output: 'MMAP_PANE mode=window' }, [], 'effort');
     expect(said).toContain('no pane has reported in');
+  });
+});
+
+describe('the server a withheld session gets', () => {
+  it('completes the handshake offering no tools and no instructions', async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const withheld = new Client({ name: 'spec-client', version: '0.0.0' });
+    await Promise.all([buildWithheldServer().connect(serverTransport), withheld.connect(clientTransport)]);
+    expect(withheld.getServerCapabilities()?.tools).toBeUndefined();
+    expect(withheld.getInstructions()).toBeUndefined();
+    await withheld.close();
   });
 });
 

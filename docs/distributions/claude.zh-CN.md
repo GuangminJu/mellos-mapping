@@ -27,6 +27,10 @@ Windows Terminal 和 Linux/macOS 上已连接的 tmux 会话支持在 Claude 终
 和 `--page <页面名>`。本版包含 Claude 专用技能、斜杠命令和 SessionStart 钩子，
 不会安装 ChatGPT App 技能或修改 Codex 配置。
 
+地图只在 Claude Code 的终端会话里运行。在 Claude 桌面客户端里，钩子不输出
+任何内容，MCP 服务器不注册工具；磁盘上的地图与策略原样保留，留给下一个
+终端会话。
+
 ## 操作与更新
 
 滚轮、`+`、`-` 缩放，拖动平移，单击固定节点详情，双击进入子图，`0` 重置，

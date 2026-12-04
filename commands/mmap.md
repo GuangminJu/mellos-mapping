@@ -4,6 +4,10 @@ argument-hint: "[setup] [--page <slug>] [--window] [--ascii]"
 allowed-tools: Bash(wt *), Bash(node *), Bash(tmux *)
 ---
 
+Mapping is not offered inside the Claude desktop app, where this session has no
+mmap tools. There, tell the user that the map runs in terminal sessions and
+stop; do not launch the watcher from here.
+
 If `$ARGUMENTS` contains `setup`, do NOT open the pane. Run the setup
 questionnaire instead: call `mmap_setup` (no arguments) to read the current
 policy — the reply names the USER-level choice, this project's override if it

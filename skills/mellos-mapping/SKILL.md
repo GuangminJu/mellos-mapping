@@ -13,6 +13,11 @@ description: >-
 
 # Mellos Mapping — the map discipline
 
+Mapping is not offered inside the Claude desktop app: there the server
+registers none of the tools below and the session is told no policy. When this
+session has no mmap tools, say that mapping runs in terminal sessions and stop —
+do not run the watcher or edit `.mellos/` files by hand in its place.
+
 Eight MCP tools (`mmap_declare`, `mmap_update`, `mmap_remove`, `mmap_view`,
 `mmap_setup`, `mmap_open`, `mmap_read`, `mmap_batch`)
 maintain a **Mellos map**: a layered dependency map of the system under
