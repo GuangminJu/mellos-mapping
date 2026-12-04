@@ -24517,7 +24517,7 @@ function readMaps(stateFile, input) {
 }
 
 // src/support/version.ts
-var VERSION = "0.28.0";
+var VERSION = "0.28.1";
 
 // src/support/claude-host.ts
 function mappingAvailability(env) {

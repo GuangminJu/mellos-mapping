@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.28.1
+
+- Keep mapping out of Claude desktop app sessions. A plugin process Claude Code
+  starts from the desktop app (`CLAUDE_PLUGIN_ROOT` set and
+  `CLAUDE_CODE_ENTRYPOINT=claude-desktop`) is withheld mapping: the
+  `SessionStart` hook prints nothing and installs no `mmap` command, and the
+  MCP server answers the handshake with no tools and no instructions. Terminal
+  sessions and every other host are served as before, and so is a server an
+  installer probes from a desktop session's shell. The judgement lives in
+  `src/support/claude-host.ts`.
+
 ## 0.28.0
 
 - Open the map pane beside the conversation in Pebrel. When `PEBREL_CLI` and
